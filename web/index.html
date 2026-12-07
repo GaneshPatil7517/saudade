@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saudade - Happy Place Workshop Preview</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="title-row">
+          <h1 id="world-title">Saudade Workshop Preview</h1>
+          <span class="verified-badge" id="verified-badge">SI Loop Verified</span>
+        </div>
+        <p id="world-subtitle">Loading verified world_spec.json...</p>
+      </div>
+
+      <div class="controls-bar">
+        <div class="control-group">
+          <label for="preset-select" class="control-label">World</label>
+          <select id="preset-select" class="control-select">
+            <option value="fetched">Generated (world_spec.json)</option>
+            <option value="village">Grandparents' Village (Personal)</option>
+            <option value="mermaid">Coral Tide Kingdom (Imaginary)</option>
+            <option value="lisboa">Chiado Morning Walk (Real Place)</option>
+          </select>
+        </div>
+
+        <label class="btn btn-secondary">
+          Load JSON
+          <input id="json-file-input" type="file" accept=".json" hidden />
+        </label>
+
+        <button id="reset-btn" type="button" class="btn btn-secondary">
+          Reset Spawn
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage-column">
+      <div class="canvas-frame">
+        <canvas id="world-canvas" width="960" height="600"></canvas>
+      </div>
+      <div id="prompt-banner" class="prompt-banner">
+        Move with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Arrows</kbd>.
+        Walk up to a doorway and press <kbd>E</kbd> to enter.
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <section class="card">
+        <h2>World Overview</h2>
+        <dl class="meta-list">
+          <div class="meta-row">
+            <dt>Setting Mode</dt>
+            <dd id="meta-kind">-</dd>
+          </div>
+          <div class="meta-row">
+            <dt>Creator</dt>
+            <dd id="meta-creator">-</dd>
+          </div>
+          <div class="meta-row">
+            <dt>Memories Explored</dt>
+            <dd id="meta-memories">0 / 0</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="card">
+        <h2>Memory Landmarks</h2>
+        <ul id="landmark-list" class="landmark-list"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Sensory Cues</h2>
+        <ul id="sensory-list" class="cue-list"></ul>
+      </section>
+
+      <section class="card active-memory-card">
+        <h2>Active Memory</h2>
+        <p id="memory-title" class="mem-title">Explore a landmark</p>
+        <p id="memory-caption" class="mem-caption">
+          Step up to any doorway and press E (or click below) to enter its memory room.
+        </p>
+        <button id="interact-btn" type="button" class="btn btn-primary" disabled>
+          Enter / Exit (E)
+        </button>
+      </section>
+    </aside>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

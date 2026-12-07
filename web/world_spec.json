@@ -1,0 +1,160 @@
+{
+  "schema_version": "0.1.0",
+  "title": "Grandparents' Village",
+  "creator_name": "Workshop Participant",
+  "happy_place_kind": "personal_unmapped",
+  "subtitle": "Warm summer afternoons in my grandparents' quiet village, sharing sweet mangoes under the courtyard tree while evening lanterns glow along the dirt lane.",
+  "world_width": 960,
+  "world_height": 600,
+  "interior_width": 760,
+  "interior_height": 460,
+  "ground_tint": "#e9eedf",
+  "path_color": "#d8c7a8",
+  "accent_color": "#2f6f4e",
+  "player_spawn": {
+    "x": 100,
+    "y": 305
+  },
+  "walkable_paths": [
+    {
+      "x": 60,
+      "y": 270,
+      "w": 840,
+      "h": 70
+    },
+    {
+      "x": 180,
+      "y": 140,
+      "w": 60,
+      "h": 140
+    },
+    {
+      "x": 450,
+      "y": 140,
+      "w": 60,
+      "h": 140
+    },
+    {
+      "x": 720,
+      "y": 140,
+      "w": 60,
+      "h": 140
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "lm-1-courtyard-veranda",
+      "name": "Courtyard Veranda",
+      "kind": "personal_unmapped",
+      "x": 120,
+      "y": 70,
+      "w": 180,
+      "h": 120,
+      "door_side": "south",
+      "door_x": 210,
+      "door_y": 190,
+      "spawn_outside": {
+        "x": 210,
+        "y": 218
+      },
+      "wall_color": "#d89a5b",
+      "roof_color": "#8c4f2b",
+      "accent_color": "#2f6f4e",
+      "interior_theme": {
+        "floor_primary": "#e8dcc8",
+        "floor_secondary": "#d4c2a3",
+        "wall": "#d89a5b",
+        "trim": "#8c4f2b",
+        "accent": "#2f6f4e",
+        "layout": "memory_room"
+      },
+      "memory": {
+        "id": "mem-1-courtyard-veranda",
+        "title": "Courtyard Veranda",
+        "category": "personal_unmapped",
+        "caption": "Warm summer afternoons in my grandparents' quiet village, sharing sweet mangoes under the courtyard tree while evening lanterns glow along the dirt lane. Sensory detail: breeze through mango leaves.",
+        "greeting": "Welcome to Courtyard Veranda in Grandparents' Village. Take a moment to explore this memory."
+      }
+    },
+    {
+      "id": "lm-2-grandfather-s-mango-tree",
+      "name": "Grandfather's Mango Tree",
+      "kind": "personal_unmapped",
+      "x": 390,
+      "y": 70,
+      "w": 180,
+      "h": 120,
+      "door_side": "south",
+      "door_x": 480,
+      "door_y": 190,
+      "spawn_outside": {
+        "x": 480,
+        "y": 218
+      },
+      "wall_color": "#d89a5b",
+      "roof_color": "#8c4f2b",
+      "accent_color": "#2f6f4e",
+      "interior_theme": {
+        "floor_primary": "#e8dcc8",
+        "floor_secondary": "#d4c2a3",
+        "wall": "#d89a5b",
+        "trim": "#8c4f2b",
+        "accent": "#2f6f4e",
+        "layout": "memory_room"
+      },
+      "memory": {
+        "id": "mem-2-grandfather-s-mango-tree",
+        "title": "Grandfather's Mango Tree",
+        "category": "personal_unmapped",
+        "caption": "Warm summer afternoons in my grandparents' quiet village, sharing sweet mangoes under the courtyard tree while evening lanterns glow along the dirt lane. Sensory detail: cardamom tea from the kitchen.",
+        "greeting": "Welcome to Grandfather's Mango Tree in Grandparents' Village. Take a moment to explore this memory."
+      }
+    },
+    {
+      "id": "lm-3-clay-stove-kitchen",
+      "name": "Clay-Stove Kitchen",
+      "kind": "personal_unmapped",
+      "x": 660,
+      "y": 70,
+      "w": 180,
+      "h": 120,
+      "door_side": "south",
+      "door_x": 750,
+      "door_y": 190,
+      "spawn_outside": {
+        "x": 750,
+        "y": 218
+      },
+      "wall_color": "#d89a5b",
+      "roof_color": "#8c4f2b",
+      "accent_color": "#2f6f4e",
+      "interior_theme": {
+        "floor_primary": "#e8dcc8",
+        "floor_secondary": "#d4c2a3",
+        "wall": "#d89a5b",
+        "trim": "#8c4f2b",
+        "accent": "#2f6f4e",
+        "layout": "memory_room"
+      },
+      "memory": {
+        "id": "mem-3-clay-stove-kitchen",
+        "title": "Clay-Stove Kitchen",
+        "category": "personal_unmapped",
+        "caption": "Warm summer afternoons in my grandparents' quiet village, sharing sweet mangoes under the courtyard tree while evening lanterns glow along the dirt lane. Sensory detail: distant temple bells at dusk.",
+        "greeting": "Welcome to Clay-Stove Kitchen in Grandparents' Village. Take a moment to explore this memory."
+      }
+    }
+  ],
+  "sensory_cues": [
+    "breeze through mango leaves",
+    "cardamom tea from the kitchen",
+    "distant temple bells at dusk"
+  ],
+  "artifacts": [
+    {
+      "kind": "sketch",
+      "title": "Courtyard Veranda",
+      "caption": "Pencil drawing of the tiled roof and wooden swing."
+    }
+  ]
+}
