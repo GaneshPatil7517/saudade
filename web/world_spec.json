@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.1.0",
+  "schema_version": "0.2.0",
   "title": "Grandparents' Village",
   "creator_name": "Workshop Participant",
   "happy_place_kind": "personal_unmapped",
@@ -74,7 +74,9 @@
         "category": "personal_unmapped",
         "caption": "Warm summer afternoons in my grandparents' quiet village, sharing sweet mangoes under the courtyard tree while evening lanterns glow along the dirt lane. Sensory detail: breeze through mango leaves.",
         "greeting": "Welcome to Courtyard Veranda in Grandparents' Village. Take a moment to explore this memory."
-      }
+      },
+      "provenance": "participant",
+      "locked": false
     },
     {
       "id": "lm-2-grandfather-s-mango-tree",
@@ -108,7 +110,9 @@
         "category": "personal_unmapped",
         "caption": "Warm summer afternoons in my grandparents' quiet village, sharing sweet mangoes under the courtyard tree while evening lanterns glow along the dirt lane. Sensory detail: cardamom tea from the kitchen.",
         "greeting": "Welcome to Grandfather's Mango Tree in Grandparents' Village. Take a moment to explore this memory."
-      }
+      },
+      "provenance": "participant",
+      "locked": false
     },
     {
       "id": "lm-3-clay-stove-kitchen",
@@ -142,7 +146,9 @@
         "category": "personal_unmapped",
         "caption": "Warm summer afternoons in my grandparents' quiet village, sharing sweet mangoes under the courtyard tree while evening lanterns glow along the dirt lane. Sensory detail: distant temple bells at dusk.",
         "greeting": "Welcome to Clay-Stove Kitchen in Grandparents' Village. Take a moment to explore this memory."
-      }
+      },
+      "provenance": "participant",
+      "locked": false
     }
   ],
   "sensory_cues": [

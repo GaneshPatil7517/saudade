@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 from saudade.elicitation import get_preset_input
+from saudade.exporter import export_standalone_html
 from saudade.models import HappyPlaceKind, MemoryInput
 from saudade.verifier import run_si_loop
 
@@ -50,7 +51,7 @@ def _prompt_interactive() -> MemoryInput:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="saudade",
-        description="Saudade SI Loop prototype: elicit, verify, and export a Happy Place world_spec.json.",
+        description="Saudade SI Loop prototype: elicit, verify, and export a Happy Place game.",
     )
     parser.add_argument(
         "--preset",
@@ -64,20 +65,42 @@ def main(argv: list[str] | None = None) -> int:
         help="Run the guided interactive workshop prompt.",
     )
     parser.add_argument(
+        "--admin-override",
+        action="store_true",
+        help="Approve borderline/bittersweet prompts via workshop moderator override.",
+    )
+    parser.add_argument(
         "--out",
         type=Path,
         default=Path("web/world_spec.json"),
         help="Output path for the verified JSON world spec.",
     )
+    parser.add_argument(
+        "--export-html",
+        type=Path,
+        default=None,
+        help="Optional path to export a standalone single-file HTML5 game (e.g. dist/index.html).",
+    )
     args = parser.parse_args(argv)
 
     memory_input = _prompt_interactive() if args.interactive else get_preset_input(args.preset)
+    if args.admin_override:
+        from dataclasses import replace
+
+        memory_input = replace(memory_input, admin_override=True)
+
     result = run_si_loop(memory_input)
 
     if not result.accepted or result.world_spec is None:
+        if result.needs_participant_input:
+            print(f"[PARTICIPANT CHECK] {result.pending_question}")
+            return 2
         print(f"[GUARDRAIL] {result.safety.reason}")
         print(result.safety.gentle_redirect)
         return 1
+
+    if result.safety.needs_moderator_review:
+        print(f"[MODERATOR NOTE] {result.safety.reason}")
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(
@@ -85,6 +108,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(f"[OK] Verified '{result.world_spec.title}' in {len(result.history)} iteration(s).")
     print(f"[OK] Exported JSON world spec to {args.out}")
+
+    if args.export_html is not None:
+        export_standalone_html(result.world_spec, args.export_html)
+        print(f"[OK] Exported standalone HTML5 game to {args.export_html}")
+
     return 0
 
 

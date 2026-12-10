@@ -742,6 +742,10 @@ fileInput.addEventListener("change", async (e) => {
 });
 
 async function tryFetchGenerated() {
+  if (window.__SAUDADE_WORLD_SPEC__) {
+    loadWorldSpec(window.__SAUDADE_WORLD_SPEC__);
+    return;
+  }
   try {
     const res = await fetch("./world_spec.json");
     if (!res.ok) throw new Error("Not found");

@@ -1,0 +1,84 @@
+{
+  "version": "0.2.0",
+  "blocked_categories": {
+    "severe_violence": [
+      "kill",
+      "murder",
+      "weapon",
+      "weapons",
+      "gun",
+      "knife",
+      "blood",
+      "gore",
+      "war",
+      "battlefield",
+      "bomb",
+      "shoot",
+      "stab",
+      "attack",
+      "assault",
+      "torture"
+    ],
+    "self_harm": [
+      "suicide",
+      "self-harm",
+      "self harm",
+      "hurt myself",
+      "end my life"
+    ]
+  },
+  "soft_review_terms": [
+    "fight",
+    "fighting",
+    "passed away",
+    "miss",
+    "tears",
+    "cry",
+    "lost",
+    "funeral",
+    "nightmare",
+    "haunted",
+    "abuse",
+    "trauma",
+    "bar",
+    "gambling"
+  ],
+  "bittersweet_context_hints": [
+    "grandfather",
+    "grandmother",
+    "grandparents",
+    "family",
+    "tea",
+    "coffee",
+    "morning",
+    "sunday",
+    "warm",
+    "childhood",
+    "village",
+    "smile",
+    "remember",
+    "home",
+    "music",
+    "garden",
+    "wind",
+    "sunshine"
+  ],
+  "gentle_redirect": "Saudade is a space to celebrate your 'happy place'—a memory or imagined world that brings warmth, calm, or joy. Let's gently shift focus: could you describe a favorite peaceful spot, a comforting place from childhood, or a bright imaginative world where you feel safe and welcome?",
+  "moderator_note": "Bittersweet or borderline themes detected; surfaced gently for workshop moderator review without blocking warm nostalgic memories.",
+  "peer_feedback": {
+    "min_words": 4,
+    "dismissive_terms": [
+      "ugly",
+      "boring",
+      "stupid",
+      "useless",
+      "trash",
+      "worst",
+      "terrible",
+      "awful",
+      "pathetic",
+      "waste"
+    ],
+    "guidance": "Workshop peer reviews celebrate the creator's personal memory. Please share one detail you enjoyed exploring and one kind, constructive suggestion."
+  }
+}

@@ -73,56 +73,60 @@ def _slugify(value: str) -> str:
     return slug or "landmark"
 
 
-def _infer_landmarks(memory_input: MemoryInput) -> list[str]:
-    """Derive 3+ meaningful landmarks from explicit input, artifacts, or defaults."""
-    names: list[str] = []
-    for item in memory_input.requested_landmarks:
+def _infer_landmarks(memory_input: MemoryInput) -> list[tuple[str, str]]:
+    """Return up to 5 (landmark_name, provenance) pairs from inputs and defaults."""
+    entries: list[tuple[str, str]] = []
+    seen: set[str] = set()
+
+    for item in [*memory_input.pinned_landmarks.keys(), *memory_input.requested_landmarks]:
         cleaned = item.strip()
-        if cleaned and cleaned not in names:
-            names.append(cleaned)
+        if cleaned and cleaned not in seen:
+            seen.add(cleaned)
+            entries.append((cleaned, "participant"))
 
     for art in memory_input.artifacts:
         title = art.title.strip()
-        if title and title not in names:
-            names.append(title)
+        if title and title not in seen:
+            seen.add(title)
+            entries.append((title, "participant"))
 
     for fallback in _DEFAULT_LANDMARKS[memory_input.kind]:
-        if len(names) >= 3:
+        if len(entries) >= 3:
             break
-        if fallback not in names:
-            names.append(fallback)
+        if fallback not in seen:
+            seen.add(fallback)
+            entries.append((fallback, "factory_suggested"))
 
-    return names[:5]
+    return entries[:5]
 
 
 def elicit_and_compile(memory_input: MemoryInput) -> WorldSpec:
-    """Compile a guided MemoryInput into a versioned JSON WorldSpec."""
+    """Compile a guided MemoryInput into a versioned JSON WorldSpec with provenance."""
     palette = _PALETTES[memory_input.kind]
-    landmark_names = _infer_landmarks(memory_input)
+    landmark_entries = _infer_landmarks(memory_input)
 
-    # Central horizontal promenade + vertical spurs leading to landmarks
-    walkable_paths = [
-        {"x": 60, "y": 270, "w": 840, "h": 70},
-        {"x": 180, "y": 140, "y_end": 270, "w": 60, "h": 140},
-        {"x": 450, "y": 140, "y_end": 270, "w": 60, "h": 140},
-        {"x": 720, "y": 140, "y_end": 270, "w": 60, "h": 140},
-    ]
-    # Normalize path dicts to pure x, y, w, h rects
     normalized_paths = [
-        {"x": p["x"], "y": p["y"], "w": p["w"], "h": p["h"]}
-        for p in walkable_paths
+        {"x": 60, "y": 270, "w": 840, "h": 70},
+        {"x": 180, "y": 140, "w": 60, "h": 140},
+        {"x": 450, "y": 140, "w": 60, "h": 140},
+        {"x": 720, "y": 140, "w": 60, "h": 140},
     ]
 
     landmarks: list[LandmarkSpec] = []
-    # Place up to 3 landmarks above the promenade, and any extra below it
     top_slots = [(120, 70), (390, 70), (660, 70)]
     bottom_slots = [(240, 390), (540, 390)]
     all_slots = top_slots + bottom_slots
 
-    for idx, lm_name in enumerate(landmark_names):
-        bx, by = all_slots[idx]
+    for idx, (lm_name, provenance) in enumerate(landmark_entries):
+        pinned_pos = memory_input.pinned_landmarks.get(lm_name)
+        is_locked = pinned_pos is not None
+        bx, by = (
+            (int(pinned_pos["x"]), int(pinned_pos["y"]))
+            if pinned_pos is not None
+            else all_slots[idx]
+        )
         bw, bh = 180, 120
-        is_top_row = idx < len(top_slots)
+        is_top_row = by < 270
         door_side = "south" if is_top_row else "north"
         door_x = bx + bw // 2
         door_y = by + bh if is_top_row else by
@@ -131,7 +135,7 @@ def elicit_and_compile(memory_input: MemoryInput) -> WorldSpec:
             "y": door_y + 28 if is_top_row else door_y - 28,
         }
 
-        if not is_top_row:
+        if not is_top_row and pinned_pos is None:
             normalized_paths.append(
                 {"x": door_x - 30, "y": 330, "w": 60, "h": 70}
             )
@@ -176,11 +180,13 @@ def elicit_and_compile(memory_input: MemoryInput) -> WorldSpec:
                         "Take a moment to explore this memory."
                     ),
                 ),
+                provenance=provenance,
+                locked=is_locked,
             )
         )
 
     return WorldSpec(
-        schema_version="0.1.0",
+        schema_version="0.2.0",
         title=memory_input.place_name.strip(),
         creator_name=memory_input.creator_name.strip() or "Workshop Creator",
         happy_place_kind=memory_input.kind.value,

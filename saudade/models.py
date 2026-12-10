@@ -17,9 +17,9 @@ class HappyPlaceKind(str, Enum):
 
 @dataclass(frozen=True)
 class MemoryArtifact:
-    """Optional digitized artifact (drawing, sketch, or photo) inspired by DREAMS."""
+    """Optional digitized artifact (drawing, sketch, audio, or photo) inspired by DREAMS."""
 
-    kind: str  # e.g., "sketch", "photo", "story_note"
+    kind: str  # e.g., "sketch", "photo", "narration", "video", "story_note"
     title: str
     caption: str
 
@@ -35,16 +35,31 @@ class MemoryInput:
     requested_landmarks: list[str] = field(default_factory=list)
     artifacts: list[MemoryArtifact] = field(default_factory=list)
     creator_name: str = "Workshop Creator"
+    pinned_landmarks: dict[str, dict[str, int]] = field(default_factory=dict)
+    admin_override: bool = False
 
 
 @dataclass(frozen=True)
 class SafetyResult:
-    """Result of emotional-safety and non-violence guardrail evaluation."""
+    """Result of configurable emotional-safety and non-violence guardrail evaluation."""
 
     safe: bool
+    status: str = "pass"  # "pass" | "escalate_to_moderator" | "blocked"
+    needs_moderator_review: bool = False
+    admin_override_applied: bool = False
     flagged_terms: list[str] = field(default_factory=list)
     reason: str = ""
     gentle_redirect: str = ""
+
+
+@dataclass(frozen=True)
+class PeerFeedbackResult:
+    """Result of guarded peer-evaluation check for workshop portfolio reviews."""
+
+    constructive: bool
+    flagged_terms: list[str] = field(default_factory=list)
+    reason: str = ""
+    guidance: str = ""
 
 
 @dataclass(frozen=True)
@@ -72,7 +87,7 @@ class MemoryNode:
 
 @dataclass(frozen=True)
 class LandmarkSpec:
-    """Enterable landmark/building spec modeled after memories's VENUES contract."""
+    """Enterable landmark/building spec with provenance and participant lock metadata."""
 
     id: str
     name: str
@@ -90,6 +105,8 @@ class LandmarkSpec:
     accent_color: str
     interior_theme: InteriorTheme
     memory: MemoryNode
+    provenance: str = "factory_suggested"  # "participant" | "factory_suggested"
+    locked: bool = False
 
 
 @dataclass(frozen=True)
@@ -157,3 +174,5 @@ class LoopResult:
     world_spec: WorldSpec | None
     report: VerificationReport | None
     history: list[LoopIteration] = field(default_factory=list)
+    needs_participant_input: bool = False
+    pending_question: str = ""

@@ -1,4 +1,4 @@
-"""Deterministic spatial/safety verifier and closed-loop SI repair engine."""
+"""Deterministic spatial/safety verifier and participant-respecting SI repair engine."""
 
 from __future__ import annotations
 
@@ -44,7 +44,6 @@ def _compute_door_and_spawn(
         return x, y + h // 2, {"x": x - 28, "y": y + h // 2}
     if door_side == "east":
         return x + w, y + h // 2, {"x": x + w + 28, "y": y + h // 2}
-    # Default: south
     return x + w // 2, y + h, {"x": x + w // 2, "y": y + h + 28}
 
 
@@ -80,12 +79,15 @@ def _bfs_reachable_cells(spec: WorldSpec) -> set[tuple[int, int]]:
     return visited
 
 
-def verify_world_spec(spec: WorldSpec) -> VerificationReport:
+def verify_world_spec(
+    spec: WorldSpec,
+    *,
+    admin_override: bool = False,
+) -> VerificationReport:
     """Run deterministic safety, bounds, collision, doorway, and BFS reachability checks."""
     issues: list[VerificationIssue] = []
 
-    # 1. Emotional-safety & non-violence check
-    safety = evaluate_world_spec_safety(spec)
+    safety = evaluate_world_spec_safety(spec, admin_override=admin_override)
     safety_ok = safety.safe
     if not safety_ok:
         issues.append(
@@ -96,7 +98,6 @@ def verify_world_spec(spec: WorldSpec) -> VerificationReport:
             )
         )
 
-    # 2. World bounds check
     bounds_ok = True
     if not (
         WORLD_MARGIN <= spec.player_spawn["x"] <= spec.world_width - WORLD_MARGIN
@@ -128,23 +129,22 @@ def verify_world_spec(spec: WorldSpec) -> VerificationReport:
                 )
             )
 
-    # 3. AABB collision / overlap check
     collisions_ok = True
     for i in range(len(spec.landmarks)):
         for j in range(i + 1, len(spec.landmarks)):
             a, b = spec.landmarks[i], spec.landmarks[j]
             if _rects_overlap(a, b):
                 collisions_ok = False
+                target = b if not b.locked else a
                 issues.append(
                     VerificationIssue(
                         code="LANDMARK_OVERLAP",
                         severity="error",
                         message=f"Landmarks '{a.name}' and '{b.name}' overlap or lack clearance.",
-                        target_id=b.id,
+                        target_id=target.id,
                     )
                 )
 
-    # 4. Doorway & spawn unobstructed check
     doorways_ok = True
     for lm in spec.landmarks:
         if _point_in_rect(
@@ -176,7 +176,6 @@ def verify_world_spec(spec: WorldSpec) -> VerificationReport:
                 )
                 break
 
-    # 5. BFS reachability check from player_spawn to every landmark's spawn_outside
     reachable = _bfs_reachable_cells(spec)
     reachability_ok = True
     for lm in spec.landmarks:
@@ -207,24 +206,26 @@ def verify_world_spec(spec: WorldSpec) -> VerificationReport:
 
 
 def repair_world_spec(spec: WorldSpec, report: VerificationReport) -> WorldSpec:
-    """Apply deterministic spatial repairs guided by VerificationReport diagnostics."""
-    repaired_landmarks = list(spec.landmarks)
+    """Repair layout issues while NEVER silently moving participant-locked landmarks."""
     player_spawn = dict(spec.player_spawn)
-
-    # Clamp player spawn inside safe bounds
     player_spawn["x"] = max(WORLD_MARGIN + 20, min(spec.world_width - WORLD_MARGIN - 20, player_spawn["x"]))
     player_spawn["y"] = max(WORLD_MARGIN + 20, min(spec.world_height - WORLD_MARGIN - 20, player_spawn["y"]))
 
-    # Fix out-of-bounds and overlapping landmarks
-    placed: list[LandmarkSpec] = []
-    for lm in repaired_landmarks:
+    # Anchor locked participant landmarks first so movable ones route around them
+    locked_landmarks = [lm for lm in spec.landmarks if lm.locked]
+    placed_by_id: dict[str, LandmarkSpec] = {lm.id: lm for lm in locked_landmarks}
+    obstacles: list[LandmarkSpec] = list(locked_landmarks)
+
+    for lm in spec.landmarks:
+        if lm.locked:
+            continue
+
         nx = max(WORLD_MARGIN + 20, min(spec.world_width - lm.w - WORLD_MARGIN - 20, lm.x))
         ny = max(WORLD_MARGIN + 36, min(spec.world_height - lm.h - WORLD_MARGIN - 36, lm.y))
-
         candidate = replace(lm, x=nx, y=ny)
-        # Shift right or down if overlapping any previously placed landmark
+
         attempts = 0
-        while any(_rects_overlap(candidate, prev, clearance=MIN_CLEARANCE + 12) for prev in placed) and attempts < 20:
+        while any(_rects_overlap(candidate, prev, clearance=MIN_CLEARANCE + 12) for prev in obstacles) and attempts < 24:
             attempts += 1
             next_x = candidate.x + candidate.w + MIN_CLEARANCE + 24
             next_y = candidate.y
@@ -244,15 +245,18 @@ def repair_world_spec(spec: WorldSpec, report: VerificationReport) -> WorldSpec:
             door_y=door_y,
             spawn_outside=spawn_outside,
         )
-        placed.append(candidate)
+        placed_by_id[candidate.id] = candidate
+        obstacles.append(candidate)
+
+    ordered_landmarks = [placed_by_id[lm.id] for lm in spec.landmarks]
 
     # Ensure player_spawn is not inside any landmark
-    for lm in placed:
+    for lm in ordered_landmarks:
         if _point_in_rect(player_spawn["x"], player_spawn["y"], lm.x, lm.y, lm.w, lm.h, pad=12):
             player_spawn = {"x": 80, "y": spec.world_height // 2}
             break
 
-    return replace(spec, player_spawn=player_spawn, landmarks=placed)
+    return replace(spec, player_spawn=player_spawn, landmarks=ordered_landmarks)
 
 
 def run_si_loop(
@@ -282,7 +286,7 @@ def run_si_loop(
     history: list[LoopIteration] = []
 
     for iteration in range(1, max_iterations + 1):
-        report = verify_world_spec(spec)
+        report = verify_world_spec(spec, admin_override=memory_input.admin_override)
         history.append(
             LoopIteration(
                 iteration=iteration,
@@ -299,9 +303,26 @@ def run_si_loop(
                 report=report,
                 history=history,
             )
-        spec = repair_world_spec(spec, report)
 
-    final_report = verify_world_spec(spec)
+        repaired = repair_world_spec(spec, report)
+        if repaired == spec:
+            locked_names = [lm.name for lm in spec.landmarks if lm.locked]
+            if locked_names:
+                return LoopResult(
+                    accepted=False,
+                    safety=safety,
+                    world_spec=spec,
+                    report=report,
+                    history=history,
+                    needs_participant_input=True,
+                    pending_question=(
+                        "Spatial conflict involves participant-locked landmark(s): "
+                        f"{', '.join(locked_names)}. Should we adjust their placement?"
+                    ),
+                )
+        spec = repaired
+
+    final_report = verify_world_spec(spec, admin_override=memory_input.admin_override)
     return LoopResult(
         accepted=final_report.passed,
         safety=safety,
